@@ -164,28 +164,9 @@ def fetch(
         path = fetch_month(month, lsoa_polys, session, OUTPUT_DIR, force)
         month_paths.append(path)
 
-    # consolidate all months into a single file
-    all_crimes_path = OUTPUT_DIR / "all_crimes.parquet"
-    if (
-        force
-        or not all_crimes_path.exists()
-        or any(
-            p.stat().st_mtime > all_crimes_path.stat().st_mtime
-            for p in month_paths
-            if p.exists()
-        )
-    ):
-        frames = [pl.scan_parquet(p) for p in month_paths if p.exists()]
-        if frames:
-            combined = pl.concat(frames).collect()
-            combined.write_parquet(all_crimes_path)
-            logger.info(
-                f"consolidated {len(combined)} total crimes to {all_crimes_path}"
-            )
-        else:
-            logger.warning("no crime data found across any month")
+    logger.info(f"fetched {len(month_paths)} months of police data")
 
-    return all_crimes_path
+    return OUTPUT_DIR
 
 
 if __name__ == "__main__":
